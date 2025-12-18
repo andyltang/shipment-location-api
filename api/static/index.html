@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shipment Tracker</title>
+  <style>
+    table {
+      width: 100%;
+    }
+    th, td {
+      text-align: left;
+    }
+    th {
+      background: #f4f4f4;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Shipment Tracker</h2>
+
+  <input
+    id="jobIdInput"
+    placeholder="Enter Job ID (optional)"
+  />
+
+  <button onclick="fetchJobs()">Fetch</button>
+
+  <div id="status"></div>
+  <div id="output"></div>
+
+  <script>
+    const API_BASE = "";
+
+    async function fetchJobs() {
+      const jobId = document.getElementById("jobIdInput").value.trim();
+      const status = document.getElementById("status");
+      const output = document.getElementById("output");
+
+      status.textContent = "Loading...";
+      output.innerHTML = "";
+
+      let url = `${API_BASE}/v1/jobs`;
+      if (jobId) {
+        url += `?job_id=${encodeURIComponent(jobId)}`;
+      }
+
+      try {
+        const res = await fetch(url);
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        let data = await res.json();
+
+        if (data.length === 0) {
+          output.textContent = "No records found";
+          status.textContent = "Done";
+          return;
+        }
+
+        renderTable(data, output);
+        status.textContent = "Done";
+      } catch (err) {
+        status.textContent = "Error";
+        output.textContent = err.message;
+      }
+    }
+
+    function renderTable(rows, container) {
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const tbody = document.createElement("tbody");
+
+      // Build headers w/ object keys
+      const headers = Object.keys(rows[0]);
+      const headerRow = document.createElement("tr");
+
+      headers.forEach(key => {
+        const th = document.createElement("th");
+        th.textContent = key;
+        headerRow.appendChild(th);
+      });
+
+      thead.appendChild(headerRow);
+
+      // Build rows
+      rows.forEach(row => {
+        const tr = document.createElement("tr");
+        headers.forEach(key => {
+          const td = document.createElement("td");
+          td.textContent = row[key];
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(thead);
+      table.appendChild(tbody);
+      container.appendChild(table);
+    }
+  </script>
+
+</body>
+</html>
